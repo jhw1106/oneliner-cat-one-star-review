@@ -17,6 +17,8 @@ const reviewLine =
 
 const MAX_LINE_CHARS = 130;
 const MAX_LINE_BYTES = MAX_LINE_CHARS * 4;
+const MIN_WORDS = 10;
+const MAX_WORDS = 30;
 
 function abort(reason: string): never {
   console.error("entry rejected:", reason);
@@ -37,6 +39,13 @@ function checkReview(line: string): { chars: number; bytes: number } {
   const bytes = Buffer.byteLength(line, "utf8");
   if (bytes > MAX_LINE_BYTES) {
     abort(`the review is ${bytes} bytes; the UTF-8 cap is ${MAX_LINE_BYTES}`);
+  }
+  // The brief asks for roughly 20 words: a review far outside that band
+  // is not the entry this competition asks for, so refuse it here instead
+  // of letting the judge read a ramble or a fragment.
+  const words = line.trim().split(/\s+/).length;
+  if (words < MIN_WORDS || words > MAX_WORDS) {
+    abort(`the review is ${words} words; the brief asks for roughly 20 (${MIN_WORDS}-${MAX_WORDS})`);
   }
   return { chars, bytes };
 }
